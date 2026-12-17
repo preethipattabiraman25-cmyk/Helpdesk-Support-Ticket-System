@@ -111,8 +111,8 @@ https://www.freeinternships.in/java-full-stack-internship/online-java-internship
 
 ## Submission Links
 
-- GitHub Repository: To be added
-- YouTube Demonstration: To be added
+- GitHub Repository: https://github.com/preethipattabiraman25-cmyk/Helpdesk-Support-Ticket-System
+- YouTube Demonstration: https://www.youtube.com/watch?v=bP6JLU7RfNM
 
 
 ## Developer
