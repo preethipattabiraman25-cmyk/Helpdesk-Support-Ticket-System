@@ -1,0 +1,682 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Helpdesk Analytics Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f3f6fc;
+            color: #25324b;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 245px;
+            background: #172554;
+            color: white;
+            padding: 28px 18px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            margin-bottom: 45px;
+            padding-left: 12px;
+        }
+
+        .brand span {
+            color: #60a5fa;
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: #a5b4d4;
+            letter-spacing: 1.5px;
+            margin: 25px 12px 12px;
+        }
+
+        .menu a {
+            display: block;
+            color: #dbeafe;
+            text-decoration: none;
+            padding: 13px 14px;
+            border-radius: 9px;
+            margin-bottom: 7px;
+            font-size: 14px;
+        }
+
+        .menu a.active,
+        .menu a:hover {
+            background: #3155a5;
+            color: white;
+        }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            padding: 32px;
+            min-width: 0;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 27px;
+            color: #172554;
+        }
+
+        .subtitle {
+            color: #8490a5;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        .admin-label {
+            background: white;
+            padding: 11px 17px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #1725540d;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin: 30px 0 17px;
+            color: #172554;
+        }
+
+        /* Summary cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 21px;
+            box-shadow: 0 3px 14px #1725540a;
+            border: 1px solid #edf0f7;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+        }
+
+        .blue { background: #e5efff; color: #2563eb; }
+        .orange { background: #fff0dc; color: #ea8b22; }
+        .purple { background: #f0eaff; color: #8157d9; }
+        .red { background: #ffe8e8; color: #dc4444; }
+        .green { background: #e1f8eb; color: #16a05a; }
+        .gray { background: #edf0f5; color: #64748b; }
+
+        .stat-card h3 {
+            font-size: 13px;
+            color: #8792a5;
+            margin-top: 17px;
+            font-weight: 500;
+        }
+
+        .stat-number {
+            font-size: 30px;
+            font-weight: 700;
+            margin-top: 5px;
+            color: #172554;
+        }
+
+        /* Dashboard panels */
+        .panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 23px;
+            border-radius: 14px;
+            border: 1px solid #edf0f7;
+            box-shadow: 0 3px 14px #1725540a;
+        }
+
+        .panel h2 {
+            font-size: 17px;
+            margin-bottom: 22px;
+            color: #172554;
+        }
+
+        .distribution-item {
+            margin-bottom: 19px;
+        }
+
+        .distribution-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: #526078;
+        }
+
+        .distribution-label strong {
+            color: #172554;
+        }
+
+        .progress {
+            height: 9px;
+            background: #edf1f7;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 20px;
+        }
+
+        /* Activity timeline */
+        .timeline-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid #edf0f7;
+            box-shadow: 0 3px 14px #1725540a;
+        }
+
+        .timeline {
+            border-left: 2px solid #dbe6f7;
+            margin-left: 10px;
+            padding-left: 24px;
+        }
+
+        .activity {
+            position: relative;
+            padding-bottom: 24px;
+        }
+
+        .activity:last-child {
+            padding-bottom: 0;
+        }
+
+        .activity::before {
+            content: "";
+            position: absolute;
+            left: -32px;
+            top: 4px;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #3979e8;
+            border: 3px solid #e6efff;
+        }
+
+        .activity-type {
+            font-size: 12px;
+            font-weight: bold;
+            color: #3979e8;
+            text-transform: uppercase;
+        }
+
+        .activity-description {
+            font-size: 14px;
+            margin-top: 5px;
+            color: #34435e;
+        }
+
+        .activity-meta {
+            color: #929caf;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .empty {
+            color: #929caf;
+            font-size: 14px;
+            padding: 12px 0;
+        }
+
+        /* Buttons */
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        .btn {
+            padding: 12px 19px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: #3155a5;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #3155a5;
+            border: 1px solid #d9e2f1;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        .footer {
+            text-align: center;
+            color: #9aa4b5;
+            font-size: 12px;
+            margin-top: 35px;
+        }
+
+        /* Responsive */
+        @media(max-width: 1050px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 750px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 16px;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+
+            .menu-title {
+                display: none;
+            }
+
+            .menu {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .menu a {
+                margin: 0;
+                padding: 10px;
+            }
+
+            .main {
+                padding: 20px 14px;
+            }
+
+            .panels {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 450px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-number {
+                font-size: 25px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">🎫 Help<span>Desk</span></div>
+
+        <div class="menu-title">MAIN MENU</div>
+
+        <nav class="menu">
+            <a href="/admin/assign-tickets">📋 Admin Dashboard</a>
+            <a href="/admin/analytics" class="active">📊 Analytics</a>
+            <a href="/admin/reports/tickets">📁 Reports</a>
+        </nav>
+
+    </aside>
+
+    <!-- Main Dashboard -->
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1>Support Dashboard</h1>
+                <p class="subtitle">
+                    Monitor ticket performance and customer support activities.
+                </p>
+            </div>
+
+            <div class="admin-label">👤 Administrator</div>
+        </header>
+
+        <!-- Ticket overview -->
+        <h2 class="section-title">Ticket Overview</h2>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-icon blue">🎫</span>
+                </div>
+                <h3>Total Tickets</h3>
+                <div class="stat-number"
+                     th:text="${statistics.totalTickets}">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-icon orange">🆕</span>
+                </div>
+                <h3>New Tickets</h3>
+                <div class="stat-number"
+                     th:text="${statistics.newTickets}">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-icon blue">📂</span>
+                </div>
+                <h3>Open Tickets</h3>
+                <div class="stat-number"
+                     th:text="${statistics.openTickets}">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-icon purple">🔄</span>
+                </div>
+                <h3>In Progress</h3>
+                <div class="stat-number"
+                     th:text="${statistics.inProgressTickets}">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-icon red">⬆️</span>
+                </div>
+                <h3>Escalated Tickets</h3>
+                <div class="stat-number"
+                     th:text="${statistics.escalatedTickets}">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-icon green">✅</span>
+                </div>
+                <h3>Resolved Tickets</h3>
+                <div class="stat-number"
+                     th:text="${statistics.resolvedTickets}">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-icon gray">🔒</span>
+                </div>
+                <h3>Closed Tickets</h3>
+                <div class="stat-number"
+                     th:text="${statistics.closedTickets}">0</div>
+            </div>
+
+        </section>
+
+        <!-- Distribution -->
+        <h2 class="section-title">Ticket Analytics</h2>
+
+        <section class="panels">
+
+            <!-- Status distribution -->
+            <div class="panel">
+
+                <h2>📊 Ticket Status Distribution</h2>
+
+                <div class="distribution-item">
+                    <div class="distribution-label">
+                        <span>New</span>
+                        <strong th:text="${statistics.newTickets}">0</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill"
+                             style="width: 100%; background:#3979e8;"></div>
+                    </div>
+                </div>
+
+                <div class="distribution-item">
+                    <div class="distribution-label">
+                        <span>Open</span>
+                        <strong th:text="${statistics.openTickets}">0</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill"
+                             style="width: 100%; background:#e6a23c;"></div>
+                    </div>
+                </div>
+
+                <div class="distribution-item">
+                    <div class="distribution-label">
+                        <span>In Progress</span>
+                        <strong th:text="${statistics.inProgressTickets}">0</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill"
+                             style="width: 100%; background:#9166dc;"></div>
+                    </div>
+                </div>
+
+                <div class="distribution-item">
+                    <div class="distribution-label">
+                        <span>Escalated</span>
+                        <strong th:text="${statistics.escalatedTickets}">0</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill"
+                             style="width: 100%; background:#e35d5d;"></div>
+                    </div>
+                </div>
+
+                <div class="distribution-item">
+                    <div class="distribution-label">
+                        <span>Resolved</span>
+                        <strong th:text="${statistics.resolvedTickets}">0</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill"
+                             style="width: 100%; background:#20a36a;"></div>
+                    </div>
+                </div>
+
+                <div class="distribution-item">
+                    <div class="distribution-label">
+                        <span>Closed</span>
+                        <strong th:text="${statistics.closedTickets}">0</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill"
+                             style="width: 100%; background:#8995a8;"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Priority distribution -->
+            <div class="panel">
+
+                <h2>⚠️ Priority Distribution</h2>
+
+                <div class="distribution-item">
+                    <div class="distribution-label">
+                        <span>🟢 Low Priority</span>
+                        <strong th:text="${statistics.lowPriority}">0</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill"
+                             style="width: 100%; background:#20a36a;"></div>
+                    </div>
+                </div>
+
+                <div class="distribution-item">
+                    <div class="distribution-label">
+                        <span>🟡 Medium Priority</span>
+                        <strong th:text="${statistics.mediumPriority}">0</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill"
+                             style="width: 100%; background:#e6a23c;"></div>
+                    </div>
+                </div>
+
+                <div class="distribution-item">
+                    <div class="distribution-label">
+                        <span>🟠 High Priority</span>
+                        <strong th:text="${statistics.highPriority}">0</strong>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-fill"
+                             style="width: 100%; background:#ed8544;"></div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Recent activity -->
+        <h2 class="section-title">📋 Recent Ticket Activity</h2>
+
+        <section class="timeline-panel">
+
+            <div class="timeline"
+                 th:if="${not #lists.isEmpty(recentActivities)}">
+
+                <div class="activity"
+                     th:each="activity : ${recentActivities}">
+
+                    <div class="activity-type"
+                         th:text="${activity.activityType}">
+                        CREATED
+                    </div>
+
+                    <div class="activity-description"
+                         th:text="${activity.description}">
+                        Ticket activity description
+                    </div>
+
+                    <div class="activity-meta">
+
+                        <span th:if="${activity.performedBy != null}"
+                              th:text="${activity.performedBy.name}">
+                            User
+                        </span>
+
+                        <span th:if="${activity.performedBy == null}">
+                            System
+                        </span>
+
+                        <span> · </span>
+
+                        <span th:text="${activity.createdAt}">
+                            Activity date
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <p class="empty"
+               th:if="${#lists.isEmpty(recentActivities)}">
+                No ticket activities recorded yet.
+            </p>
+
+        </section>
+
+        <!-- Actions -->
+        <div class="actions">
+
+            <a href="/admin/reports/tickets"
+               class="btn btn-primary">
+                ⬇ Download Ticket Report
+            </a>
+
+            <a href="/admin/assign-tickets"
+               class="btn btn-secondary">
+                ← Back to Admin
+            </a>
+
+        </div>
+
+        <div class="footer">
+            Helpdesk & Support Ticket System · Admin Analytics
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

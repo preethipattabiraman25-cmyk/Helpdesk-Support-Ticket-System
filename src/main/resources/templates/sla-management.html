@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>SLA Policy Management</title>
+</head>
+
+<body>
+
+    <h1>SLA Policy Management</h1>
+
+    <p style="color:green" th:if="${message}"
+       th:text="${message}"></p>
+
+    <p style="color:red" th:if="${error}"
+       th:text="${error}"></p>
+
+    <hr>
+
+    <h2>Create or Update SLA Policy</h2>
+
+    <form th:action="@{/admin/sla/save}" method="post">
+
+        <label>Priority:</label>
+
+        <select name="priority" required>
+            <option value="">Select Priority</option>
+            <option value="HIGH">HIGH</option>
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="LOW">LOW</option>
+        </select>
+
+        <br><br>
+
+        <label>Response Time (Hours):</label>
+
+        <input type="number"
+               name="responseTime"
+               min="1"
+               required>
+
+        <br><br>
+
+        <label>Resolution Time (Hours):</label>
+
+        <input type="number"
+               name="resolutionTime"
+               min="1"
+               required>
+
+        <br><br>
+
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <button type="submit">Save SLA Policy</button>
+
+    </form>
+
+    <hr>
+
+    <h2>Existing SLA Policies</h2>
+
+    <table border="1" cellpadding="10">
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Priority</th>
+                <th>Response Time (Hours)</th>
+                <th>Resolution Time (Hours)</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr th:each="policy : ${policies}">
+
+                <td th:text="${policy.id}"></td>
+
+                <td th:text="${policy.priority}"></td>
+
+                <td th:text="${policy.responseTime}"></td>
+
+                <td th:text="${policy.resolutionTime}"></td>
+
+                <td>
+                    <span th:text="${policy.isActive ? 'ACTIVE' : 'INACTIVE'}"></span>
+                </td>
+
+                <td>
+
+                    <form th:action="@{/admin/sla/{id}/status(id=${policy.id})}"
+                          method="post">
+
+                        <input type="hidden"
+                               name="active"
+                               th:value="${!policy.isActive}">
+
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <button type="submit"
+                                th:text="${policy.isActive ? 'Deactivate' : 'Activate'}">
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(policies)}">
+                <td colspan="6">No SLA policies created yet.</td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+    <br>
+
+    <a th:href="@{/}">Back to Home</a>
+
+    <br><br>
+
+    <form th:action="@{/logout}" method="post">
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+        <button type="submit">Logout</button>
+    </form>
+
+</body>
+</html>

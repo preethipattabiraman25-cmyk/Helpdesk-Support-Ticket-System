@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Portal | Helpdesk</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 245px;
+            background: #172554;
+            color: white;
+            padding: 28px 18px;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 0 0 35px 10px;
+        }
+
+        .nav-btn {
+            display: block;
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: #cbd5e1;
+            text-align: left;
+            padding: 15px;
+            margin: 7px 0;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .main {
+            margin-left: 245px;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 { margin: 0 0 8px; }
+
+        .muted { color: #64748b; }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px #0f172a0a;
+        }
+
+        .card h2 { margin-top: 0; }
+
+        .action {
+            border: none;
+            background: #2563eb;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .action:hover { background: #1d4ed8; }
+
+        .logout {
+            position: absolute;
+            bottom: 25px;
+            left: 18px;
+            width: calc(100% - 36px);
+            background: #dc2626;
+        }
+
+        .content-panel {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 18px;
+            min-height: 650px;
+        }
+
+        .content-panel iframe {
+            width: 100%;
+            height: 750px;
+            border: none;
+            border-radius: 10px;
+            background: white;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 5px 5px 15px;
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                padding: 15px;
+            }
+
+            .brand { margin-bottom: 12px; }
+
+            .nav-btn {
+                display: inline-block;
+                width: auto;
+                padding: 10px;
+            }
+
+            .logout {
+                position: static;
+                width: 100%;
+                margin-top: 10px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .content-panel iframe { height: 700px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">HelpDesk.</div>
+
+    <button class="nav-btn active" onclick="showHome(this)">
+        🏠 Dashboard
+    </button>
+
+    <button class="nav-btn"
+            onclick="openSection('/tickets/new', 'Create New Ticket', this)">
+        ➕ Create Ticket
+    </button>
+
+    <button class="nav-btn"
+            onclick="openSection('/tickets', 'My Tickets', this)">
+        🎫 My Tickets
+    </button>
+
+    <form th:action="@{/logout}" method="post">
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+        <button class="nav-btn logout" type="submit">
+            ↪ Logout
+        </button>
+    </form>
+</aside>
+
+<main class="main">
+
+    <section id="homeSection">
+        <div class="topbar">
+            <div>
+                <h1>Welcome to your Support Portal 👋</h1>
+                <p class="muted">
+                    Manage your support requests in one place.
+                </p>
+            </div>
+            <button class="action"
+                    onclick="openSection('/tickets/new', 'Create New Ticket')">
+                + New Ticket
+            </button>
+        </div>
+
+        <div class="cards">
+
+            <div class="card">
+                <h2>🎫 Create a Ticket</h2>
+                <p class="muted">
+                    Have a problem? Submit a support request.
+                </p>
+                <button class="action"
+                        onclick="openSection('/tickets/new', 'Create New Ticket')">
+                    Create Ticket
+                </button>
+            </div>
+
+            <div class="card">
+                <h2>📋 My Tickets</h2>
+                <p class="muted">
+                    View your requests and track their progress.
+                </p>
+                <button class="action"
+                        onclick="openSection('/tickets', 'My Tickets')">
+                    View Tickets
+                </button>
+            </div>
+
+            <div class="card">
+                <h2>⚡ Quick Support</h2>
+                <p class="muted">
+                    Check the latest status of your support requests.
+                </p>
+                <button class="action"
+                        onclick="openSection('/tickets', 'My Tickets')">
+                    Track Requests
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="contentSection" class="content-panel">
+        <div class="panel-heading">
+            <div>
+                <h2 id="sectionTitle">My Tickets</h2>
+                <p class="muted">Your support workspace</p>
+            </div>
+
+            <button class="action" onclick="refreshContent()">
+                ↻ Refresh
+            </button>
+        </div>
+
+        <iframe id="contentFrame"
+                title="Customer support workspace">
+        </iframe>
+    </section>
+
+</main>
+
+<script>
+    const homeSection = document.getElementById("homeSection");
+    const contentSection = document.getElementById("contentSection");
+    const contentFrame = document.getElementById("contentFrame");
+    const sectionTitle = document.getElementById("sectionTitle");
+
+    function setActive(button) {
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        if (button) button.classList.add("active");
+    }
+
+    function showHome(button) {
+        homeSection.style.display = "block";
+        contentSection.style.display = "none";
+        setActive(button);
+    }
+
+    function openSection(url, title, button) {
+        homeSection.style.display = "none";
+        contentSection.style.display = "block";
+
+        sectionTitle.textContent = title;
+        contentFrame.src = url;
+
+        if (button) setActive(button);
+    }
+
+    function refreshContent() {
+        contentFrame.contentWindow.location.reload();
+    }
+</script>
+
+</body>
+</html>

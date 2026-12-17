@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Tracking | Helpdesk</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .header { margin-bottom: 25px; }
+
+        .header h1 { color: #172554; }
+
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .detail-label {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .detail-value {
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-weight: bold;
+        }
+
+        .timeline { margin: 30px 0 10px 12px; }
+
+        .timeline-item {
+            position: relative;
+            padding: 0 0 35px 38px;
+            border-left: 3px solid #dbe3ef;
+            margin-left: 10px;
+        }
+
+        .timeline-item:last-child {
+            border-left: 3px solid transparent;
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -12px;
+            top: 0;
+            width: 21px;
+            height: 21px;
+            border-radius: 50%;
+            background: #16a34a;
+            border: 4px solid white;
+            box-shadow: 0 0 0 2px #16a34a;
+        }
+
+        .timeline-item h3 {
+            margin: 0 0 8px;
+            font-size: 16px;
+        }
+
+        .timeline-item p {
+            margin: 5px 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .activity-type {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .comments {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 15px 0;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        button {
+            margin-top: 12px;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover { background: #1d4ed8; }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media(max-width: 600px) {
+            body { padding: 15px; }
+            .ticket-grid { grid-template-columns: 1fr; }
+            .card { padding: 18px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a class="back-link" th:href="@{/tickets}">
+        ← Back to My Tickets
+    </a>
+
+    <div class="header">
+        <h1>Ticket Tracking</h1>
+        <p>Track your support request and follow its progress.</p>
+    </div>
+
+    <!-- TICKET INFORMATION -->
+
+    <div class="card">
+
+        <h2>Ticket #<span th:text="${ticket.id}"></span></h2>
+
+        <h3 th:text="${ticket.title}"></h3>
+
+        <div class="ticket-grid">
+
+            <div>
+                <div class="detail-label">Category</div>
+                <div class="detail-value" th:text="${ticket.category}"></div>
+            </div>
+
+            <div>
+                <div class="detail-label">Priority</div>
+                <div class="detail-value" th:text="${ticket.priority}"></div>
+            </div>
+
+            <div>
+                <div class="detail-label">Current Status</div>
+                <span class="status" th:text="${ticket.status}"></span>
+            </div>
+
+            <div>
+                <div class="detail-label">Created At</div>
+                <div class="detail-value" th:text="${ticket.createdAt}"></div>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <h3>Issue Description</h3>
+        <p th:text="${ticket.description}"></p>
+
+    </div>
+
+    <!-- REAL DATABASE TIMELINE -->
+
+    <div class="card">
+
+        <h2>Activity Timeline</h2>
+        <p>See the actual history of your support ticket.</p>
+
+        <div th:if="${#lists.isEmpty(activities)}">
+            <p>No activity records available yet.</p>
+        </div>
+
+        <div class="timeline">
+
+            <div th:each="activity : ${activities}"
+                 class="timeline-item">
+
+                <div class="timeline-dot"></div>
+
+                <h3>
+                    <span class="activity-type"
+                          th:text="${activity.activityType}">
+                    </span>
+                </h3>
+
+                <p th:text="${activity.description}"></p>
+
+                <p>
+                    <strong>Performed by:</strong>
+                    <span th:text="${activity.performedBy != null ? activity.performedBy.name : 'System'}"></span>
+                </p>
+
+                <p>
+                    <strong>Date & Time:</strong>
+                    <span th:text="${activity.createdAt}"></span>
+                </p>
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        <h3>Current Ticket Status</h3>
+        <span class="status" th:text="${ticket.status}"></span>
+
+        <p>
+            Last Updated:
+            <span th:text="${ticket.updatedAt}"></span>
+        </p>
+
+    </div>
+
+    <!-- COMMENTS -->
+
+    <div class="card">
+
+        <h2>Conversation History</h2>
+
+        <div th:if="${#lists.isEmpty(comments)}">
+            <p>No comments yet. Start the conversation below.</p>
+        </div>
+
+        <div th:each="comment : ${comments}" class="comments">
+
+            <strong th:text="${comment.user.name}"></strong>
+
+            <p style="color:#64748b;font-size:12px;"
+               th:text="${comment.createdAt}"></p>
+
+            <p th:text="${comment.comment}"></p>
+
+        </div>
+
+        <h3>Add a Comment</h3>
+
+        <form th:action="@{/tickets/{id}/comments(id=${ticket.id})}"
+              method="post">
+
+            <textarea name="comment"
+                      placeholder="Write your comment..."
+                      required></textarea>
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <br>
+
+            <button type="submit">Send Comment</button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

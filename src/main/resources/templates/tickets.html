@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Support Tickets</title>
+    <meta charset="UTF-8">
+</head>
+<body>
+
+    <h1>My Support Tickets</h1>
+
+    <a th:href="@{/tickets/new}">Create New Ticket</a>
+
+    <h3>Filter Tickets</h3>
+
+    <form th:action="@{/tickets}" method="get">
+
+        <label>Status:</label>
+        <select name="status">
+            <option value="">All Statuses</option>
+            <option value="NEW"
+                    th:selected="${selectedStatus == 'NEW'}">New</option>
+            <option value="OPEN"
+                    th:selected="${selectedStatus == 'OPEN'}">Open</option>
+            <option value="IN_PROGRESS"
+                    th:selected="${selectedStatus == 'IN_PROGRESS'}">In Progress</option>
+            <option value="RESOLVED"
+                    th:selected="${selectedStatus == 'RESOLVED'}">Resolved</option>
+            <option value="CLOSED"
+                    th:selected="${selectedStatus == 'CLOSED'}">Closed</option>
+        </select>
+
+        <label>Priority:</label>
+        <select name="priority">
+            <option value="">All Priorities</option>
+            <option value="LOW"
+                    th:selected="${selectedPriority == 'LOW'}">Low</option>
+            <option value="MEDIUM"
+                    th:selected="${selectedPriority == 'MEDIUM'}">Medium</option>
+            <option value="HIGH"
+                    th:selected="${selectedPriority == 'HIGH'}">High</option>
+            <option value="URGENT"
+                    th:selected="${selectedPriority == 'URGENT'}">Urgent</option>
+        </select>
+
+        <label>Category:</label>
+        <select name="category">
+            <option value="">All Categories</option>
+            <option value="Technical"
+                    th:selected="${selectedCategory == 'Technical'}">Technical</option>
+            <option value="Account"
+                    th:selected="${selectedCategory == 'Account'}">Account</option>
+            <option value="Billing"
+                    th:selected="${selectedCategory == 'Billing'}">Billing</option>
+            <option value="General"
+                    th:selected="${selectedCategory == 'General'}">General</option>
+        </select>
+
+        <button type="submit">Apply Filters</button>
+
+        <a th:href="@{/tickets}">Clear Filters</a>
+
+    </form>
+
+    <br>
+
+    <table border="1" cellpadding="10">
+
+        <thead>
+            <tr>
+                <th>Ticket ID</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Created At</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr th:each="ticket : ${tickets}">
+                <td th:text="${ticket.id}"></td>
+                <td th:text="${ticket.title}"></td>
+                <td th:text="${ticket.category}"></td>
+                <td th:text="${ticket.priority}"></td>
+                <td th:text="${ticket.status}"></td>
+                <td th:text="${ticket.createdAt}"></td>
+
+                <td>
+                    <a th:href="@{/tickets/{id}(id=${ticket.id})}">
+                        View Details
+                    </a>
+                </td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(tickets)}">
+                <td colspan="7">No matching tickets found.</td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+    <br>
+
+    <a th:href="@{/}">Back to Dashboard</a>
+
+</body>
+</html>

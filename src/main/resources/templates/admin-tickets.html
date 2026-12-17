@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Manage Tickets</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f1f5fb;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px #0000000d;
+        }
+        h1 { margin-top: 0; }
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin: 20px 0;
+        }
+        select, button, a {
+            padding: 10px 13px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+        select { border: 1px solid #cbd5e1; }
+        button {
+            border: 0;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+        a { color: #2563eb; }
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+        th { background: #eff6ff; }
+        .assign-form {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
+        .assign-form select { max-width: 150px; }
+        .empty { text-align: center; padding: 30px; }
+        .back { display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>Manage All Support Tickets</h1>
+    <p>View and assign tickets submitted by all customers.</p>
+
+    <form class="filters" method="get" th:action="@{/admin/tickets}">
+        <select name="status">
+            <option value="">All Statuses</option>
+            <option value="NEW" th:selected="${selectedStatus == 'NEW'}">New</option>
+            <option value="OPEN" th:selected="${selectedStatus == 'OPEN'}">Open</option>
+            <option value="IN_PROGRESS" th:selected="${selectedStatus == 'IN_PROGRESS'}">In Progress</option>
+            <option value="ESCALATED" th:selected="${selectedStatus == 'ESCALATED'}">Escalated</option>
+            <option value="RESOLVED" th:selected="${selectedStatus == 'RESOLVED'}">Resolved</option>
+            <option value="CLOSED" th:selected="${selectedStatus == 'CLOSED'}">Closed</option>
+        </select>
+
+        <select name="priority">
+            <option value="">All Priorities</option>
+            <option value="LOW" th:selected="${selectedPriority == 'LOW'}">Low</option>
+            <option value="MEDIUM" th:selected="${selectedPriority == 'MEDIUM'}">Medium</option>
+            <option value="HIGH" th:selected="${selectedPriority == 'HIGH'}">High</option>
+            <option value="URGENT" th:selected="${selectedPriority == 'URGENT'}">Urgent</option>
+        </select>
+
+        <select name="category">
+            <option value="">All Categories</option>
+            <option value="Technical" th:selected="${selectedCategory == 'Technical'}">Technical</option>
+            <option value="Billing" th:selected="${selectedCategory == 'Billing'}">Billing</option>
+            <option value="General" th:selected="${selectedCategory == 'General'}">General</option>
+        </select>
+
+        <button type="submit">Apply Filters</button>
+        <a th:href="@{/admin/tickets}">Clear Filters</a>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Customer</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Assigned Agent</th>
+                <th>Assign Agent</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="ticket : ${tickets}">
+                <td th:text="${ticket.id}"></td>
+                <td th:text="${ticket.title}"></td>
+                <td th:text="${ticket.createdBy.name}"></td>
+                <td th:text="${ticket.category}"></td>
+                <td th:text="${ticket.priority}"></td>
+                <td th:text="${ticket.status}"></td>
+                <td>
+                    <span th:if="${ticket.assignedTo != null}"
+                          th:text="${ticket.assignedTo.name}"></span>
+                    <span th:if="${ticket.assignedTo == null}">Not assigned</span>
+                </td>
+                <td>
+                    <form class="assign-form"
+                          method="post"
+                          th:action="@{/admin/tickets/{id}/assign(id=${ticket.id})}">
+                        <select name="agentId" required>
+                            <option value="">Choose agent</option>
+                            <option th:each="agent : ${agents}"
+                                    th:value="${agent.id}"
+                                    th:text="${agent.name}">
+                            </option>
+                        </select>
+                        <button type="submit">Assign</button>
+                    </form>
+                </td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(tickets)}">
+                <td colspan="8" class="empty">No tickets found.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <a class="back" th:href="@{/}">← Back to Dashboard</a>
+
+</div>
+</body>
+</html>

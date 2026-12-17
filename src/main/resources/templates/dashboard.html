@@ -1,0 +1,395 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Helpdesk</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #1e293b;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 255px;
+            background: #14213d;
+            color: white;
+            padding: 25px 16px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            padding: 5px 12px 30px;
+        }
+
+        .brand span { color: #38bdf8; }
+
+        .nav-label {
+            font-size: 11px;
+            color: #94a3b8;
+            margin: 20px 12px 10px;
+            letter-spacing: 1px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            background: transparent;
+            color: #cbd5e1;
+            text-align: left;
+            border-radius: 9px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: #263b60;
+            color: white;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 25px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .admin-info {
+            background: white;
+            padding: 11px 17px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #1d4ed8, #0e7490);
+            color: white;
+            padding: 27px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 { margin: 0 0 8px; }
+        .welcome p { margin: 0; color: #dbeafe; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 17px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 13px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+        }
+
+        .stat-card p {
+            color: #64748b;
+            font-size: 13px;
+            margin: 0 0 12px;
+        }
+
+        .stat-card h2 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .stat-card small { color: #64748b; }
+
+        .panel {
+            background: white;
+            border-radius: 13px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .panel h3 { margin-top: 0; }
+
+        .activity {
+            padding: 13px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        .activity:last-child { border: none; }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            gap: 10px;
+        }
+
+        .content-header h2 { margin: 0; }
+
+        iframe {
+            width: 100%;
+            height: 78vh;
+            border: none;
+            background: white;
+            border-radius: 13px;
+        }
+
+        .refresh-btn {
+            background: #2563eb;
+            color: white;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .logout {
+            display: block;
+            text-decoration: none;
+            color: #fca5a5;
+            padding: 14px;
+            margin-top: 25px;
+        }
+
+        @media(max-width: 750px) {
+            .layout { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .main { padding: 16px; }
+            .topbar { align-items: flex-start; flex-direction: column; }
+        }
+        .menu-item {
+    display: block;
+    width: 100%;
+    padding: 14px 20px;
+    margin: 5px 0;
+    background: transparent;
+    color: #e2e8f0;
+    border: none;
+    border-radius: 10px;
+    text-align: left;
+    font-size: 16px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.menu-item:hover,
+.menu-item.active {
+    background: #263f66;
+    color: white;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">HELP<span>DESK</span></div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <button class="nav-btn active" onclick="showHome(this)">
+            🏠 Overview
+        </button>
+
+        <button class="nav-btn"
+                onclick="openSection('/tickets','Manage Tickets',this)">
+            🎫 Manage Tickets
+        </button>
+
+        <button class="nav-btn"
+                onclick="openSection('/admin/assign-tickets','Assign Tickets',this)">
+            📌 Assign Tickets
+        </button>
+
+        <button class="nav-btn"
+                onclick="openSection('/admin/create-agent','Manage Agents',this)">
+            👥 Manage Agents
+        </button>
+
+        <div class="nav-label">MANAGEMENT</div>
+
+        <button class="nav-btn"
+                onclick="openSection('/admin/analytics','Analytics',this)">
+            📊 Analytics
+        </button>
+       <button class="menu-item"
+        onclick="openSection('/admin/tickets', 'Manage Tickets', this)">
+    🎫 Manage Tickets
+</button>
+        <button class="nav-btn"
+                onclick="openSection('/admin/sla','SLA Management',this)">
+            ⏱ SLA Management
+        </button>
+
+      <button class="menu-item"
+        onclick="window.open('/admin/reports/tickets', '_blank')">
+    📄 Reports
+</button>
+
+        <a href="/logout" class="logout">↪ Logout</a>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <h1 id="pageHeading">Admin Overview</h1>
+            <div class="admin-info">🛡 System Administrator</div>
+        </div>
+
+        <section id="homeSection">
+
+            <div class="welcome">
+                <h2>Welcome, Administrator! 👋</h2>
+                <p>Manage your helpdesk operations from one place.</p>
+            </div>
+
+            <div class="stats">
+
+                <div class="stat-card">
+                    <p>Total Tickets</p>
+                    <h2 th:text="${statistics != null ? statistics.totalTickets : 0}">0</h2>
+                    <small>All registered tickets</small>
+                </div>
+
+                <div class="stat-card">
+                    <p>New Tickets</p>
+                    <h2 th:text="${statistics != null ? statistics.newTickets : 0}">0</h2>
+                    <small>Awaiting attention</small>
+                </div>
+
+                <div class="stat-card">
+                    <p>In Progress</p>
+                    <h2 th:text="${statistics != null ? statistics.inProgressTickets : 0}">0</h2>
+                    <small>Currently being handled</small>
+                </div>
+
+                <div class="stat-card">
+                    <p>Resolved Tickets</p>
+                    <h2 th:text="${statistics != null ? statistics.resolvedTickets : 0}">0</h2>
+                    <small>Successfully resolved</small>
+                </div>
+
+            </div>
+
+            <div class="panel">
+                <h3>Recent Ticket Activities</h3>
+
+                <div th:if="${recentActivities == null or #lists.isEmpty(recentActivities)}">
+                    <p>No recent activities available.</p>
+                </div>
+
+                <div class="activity"
+                     th:each="activity : ${recentActivities}">
+
+                    <strong th:text="${activity.activityType}">CREATED</strong>
+
+                    <p th:text="${activity.description}"></p>
+
+                    <small>
+                        <span th:text="${activity.performedBy != null ? activity.performedBy.name : 'System'}"></span>
+                        ·
+                        <span th:text="${activity.createdAt}"></span>
+                    </small>
+
+                </div>
+            </div>
+
+        </section>
+
+        <section id="contentSection" class="content-section">
+
+            <div class="content-header">
+                <h2 id="sectionTitle">Manage Tickets</h2>
+                <button class="refresh-btn" onclick="refreshContent()">
+                    ↻ Refresh
+                </button>
+            </div>
+
+            <iframe id="contentFrame" title="Admin Dashboard Content"></iframe>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+
+const homeSection = document.getElementById("homeSection");
+const contentSection = document.getElementById("contentSection");
+const contentFrame = document.getElementById("contentFrame");
+const sectionTitle = document.getElementById("sectionTitle");
+const pageHeading = document.getElementById("pageHeading");
+
+function setActive(button) {
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    if (button) button.classList.add("active");
+}
+
+function showHome(button) {
+    homeSection.style.display = "block";
+    contentSection.style.display = "none";
+    pageHeading.textContent = "Admin Overview";
+    setActive(button);
+}
+
+function openSection(url, title, button) {
+    homeSection.style.display = "none";
+    contentSection.style.display = "block";
+
+    sectionTitle.textContent = title;
+    pageHeading.textContent = title;
+    contentFrame.src = url;
+
+    setActive(button);
+}
+
+function refreshContent() {
+    if (contentFrame.src) {
+        contentFrame.contentWindow.location.reload();
+    }
+}
+
+</script>
+
+</body>
+</html>
